@@ -83,6 +83,23 @@ browsable month expenses, 15 green deploys, suite at 209 tests).
   expense in the viewed month uncapped (chosen deliberately 2026-07-31 over
   a ~15-item cap and over a fixed-height scroll box).
 
+## Open after the 2026-11-18 redesign session
+
+UI (Palengke Price Board, commits d3e69b4..f9acff0; PRODUCT.md / DESIGN.md are the UI authority; audit in `.impeccable/audit/`):
+- Stats still opens on the spending calendar; a "where it went" view would answer PRODUCT.md's first question there too.
+- `ImportExpenses` is not code-split (QuickAdd imports it eagerly); main chunk ~828 KB.
+- Toast dedupe drops a repeat "Marked paid" toast within 5 s (tick, undo, re-tick).
+- Native checkboxes in dialogs/editors are small (their label rows are 44 px).
+- Some amber banners and DESIGN.md advisory colours/sizes remain (detector advisories only).
+
+Data (all ESTIMATE lines to re-true from statements; detail in `finances/debt-payoff-plan.md` v15y–v16f):
+- Dec c2 minimum lines MariBank 850 / Landers 500 / RCBC 1,000 / EastWest 2,235.13 are ESTIMATES (Dec 15 SOAs; RCBC Dec 3). MariBank SoAs arrive in the ebyang12ebab Gmail (read-only token `briefing-google-ebyang.json`).
+- New card charges after each mid-Nov statement are not yet in `statementCharges`; add them from the Dec statements (dedupe vs logged card expenses).
+- Maya Black / Landers-Maya PDFs need DOB+mobile (not stored): 3 Maya Black Nov charges sit in Nov with "date unknown"; Landers Jul–Sep statements unavailable.
+- Maya Easy Credit (₱3,121.55, paid) is not modelled as a debt.
+- Flight home (~₱12k) not booked yet; it goes on a card, counted only in the January payoff estimate.
+- January payoff (all card balances, ~₱123–126k incl. EastWest retail) decided by Eve in January.
+
 ## Conventions worth knowing (see also project memory)
 
 - Dates: ALWAYS `localIso()` (clock.ts) for stored money dates — never
