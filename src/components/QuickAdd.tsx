@@ -201,6 +201,7 @@ export default function QuickAdd() {
                     {e.envelopeLineId && (
                       <span className="text-ink-2"> · {lines.find((l) => l.id === e.envelopeLineId)?.name ?? "envelope"}</span>
                     )}
+                    {e.recordOnly && <span className="text-ink-2"> · Record</span>}
                     {e.fundedBySavings && <span className="text-ink-2"> · Savings</span>}
                     {e.budgetGroup && <span className="text-ink-2"> · {e.budgetGroup}</span>}
                     {e.paidWithDebtId && (

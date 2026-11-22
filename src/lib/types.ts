@@ -161,6 +161,7 @@ export interface ExpenseInput {
   fundedBySavings?: boolean; // paid from savings — skips cutoff math, deducts savingsBalance
   budgetGroup?: string; // budget-group pool the spending draws from (e.g. "Allowance")
   paidWithDebtId?: string; // charged to this debt — skips cutoff math, grows currentBalance
+  recordOnly?: boolean; // logged from a receipt email for history only — never touches cutoff cash, savings or debts
 }
 
 export interface Expense extends ExpenseInput { id: string }

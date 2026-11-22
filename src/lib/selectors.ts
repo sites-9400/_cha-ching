@@ -80,7 +80,7 @@ export function envelopeSpent(
 
 type ExpenseLike = {
   amount: number; date: string; envelopeLineId?: string; fundedBySavings?: boolean; budgetGroup?: string;
-  paidWithDebtId?: string;
+  paidWithDebtId?: string; recordOnly?: boolean;
 };
 
 /** Envelope lines per budget group ("" ≡ ungrouped, excluded). Pure. */
@@ -142,6 +142,7 @@ export function unplannedForCutoff(
   let total = 0;
   for (const e of expenses) {
     if (e.date.slice(0, 7) !== monthKey) continue;
+    if (e.recordOnly) continue; // history only (receipt-email log) — never touches cutoff cash
     if (e.fundedBySavings) continue; // paid from savings — never touches cutoff cash
     if (e.paidWithDebtId) continue; // charged to a card — debt grew instead; cash leaves when the bill is paid
     if (e.budgetGroup && groups.has(e.budgetGroup)) continue; // drawn from a group pool

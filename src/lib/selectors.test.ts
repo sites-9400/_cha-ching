@@ -238,6 +238,16 @@ describe("unplannedForCutoff", () => {
     expect(unplannedForCutoff(expenses, "2026-07", 2, openLines)).toBe(500);
   });
 
+  it("never counts record-only expenses (receipt-email history)", () => {
+    const expenses = [
+      { ...exp(100, "2026-07-15T10:00:00.000Z"), recordOnly: true },
+      { ...exp(200, "2026-07-28T10:00:00.000Z"), recordOnly: true },
+      exp(300, "2026-07-05T10:00:00.000Z"),
+    ];
+    expect(unplannedForCutoff(expenses, "2026-07", 1, openLines)).toBe(0);
+    expect(unplannedForCutoff(expenses, "2026-07", 2, openLines)).toBe(300);
+  });
+
   it("excludes envelope-linked expenses from unplanned", () => {
     const expenses = [exp(100, "2026-07-15T10:00:00.000Z", "allow")];
     expect(unplannedForCutoff(expenses, "2026-07", 1, openLines)).toBe(0);
