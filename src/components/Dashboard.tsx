@@ -4,11 +4,12 @@ import { useCollectionGroup } from "../hooks/useCollectionGroup";
 import { useDoc } from "../hooks/useDoc";
 import { currentMonthKey, localIso, monthIndex } from "../lib/clock";
 import { peso } from "../lib/format";
-import { categoriesCol, debtsCol, expensesCol, fundsCol, metaDoc } from "../lib/paths";
+import { categoriesCol, debtsCol, expensesCol, fundsCol, metaDoc, statementChargesCol } from "../lib/paths";
 import { addSavingsMove } from "../lib/repo";
 import { debtTotals } from "../lib/selectors";
 import { debtCurve } from "../lib/stats";
-import type { Category, Debt, Expense, Meta, SinkingFund } from "../lib/types";
+import type { Category, Debt, Expense, Meta, SinkingFund, StatementCharge } from "../lib/types";
+import { statementSpend } from "../lib/statementSpend";
 import type { PaymentRec } from "./DebtPlan";
 import HeaderBand from "./HeaderBand";
 import SavingsMeter from "./dashboard/SavingsMeter";
@@ -27,6 +28,9 @@ export default function Dashboard() {
   const expenses = useCollection<Expense>(expensesCol());
   const categories = useCollection<Category>(categoriesCol());
   const meta = useDoc<Meta>(metaDoc());
+  const statementCharges = useCollection<StatementCharge>(statementChargesCol());
+  // Calendar + category bars show statement lines too (display-only, never doubled).
+  const spending = [...expenses, ...statementSpend(statementCharges, expenses, debts)];
   const [movingSavings, setMovingSavings] = useState(false);
 
   // The calendar's month arrows drive the category bars too (Eve 2026-11-23:
@@ -42,7 +46,7 @@ export default function Dashboard() {
     <>
       <HeaderBand title="Savings balance" value={peso(meta?.savingsBalance ?? 0)} />
       <main className="p-4 flex flex-col gap-4">
-      <SpendingCalendar expenses={expenses} monthKey={monthKey} onMonthChange={setMonthKey} />
+      <SpendingCalendar expenses={spending} monthKey={monthKey} onMonthChange={setMonthKey} />
 
       <SavingsMeter
         balance={meta?.savingsBalance ?? 0}
@@ -66,7 +70,7 @@ export default function Dashboard() {
 
       <DebtCurveChart points={curve} />
 
-      <CategoryBars expenses={expenses} monthKey={monthKey} categories={categories} />
+      <CategoryBars expenses={spending} monthKey={monthKey} categories={categories} />
 
       <ExpenseSearch expenses={expenses} />
 

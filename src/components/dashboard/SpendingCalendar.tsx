@@ -99,7 +99,7 @@ export default function SpendingCalendar(
       </div>
       <ul className="mt-1.5 flex flex-col gap-1.5">
         {shown.map((e) => (
-          <ExpenseRow key={e.id} expense={e} onClick={() => setEditing(e)} showDate={openDay === null} />
+          <ExpenseRow key={e.id} expense={e} onClick={() => { if (!e.fromStatement) setEditing(e); }} showDate={openDay === null} />
         ))}
         {shown.length === 0 && (
           <li className="text-xs text-ink-2 px-1">

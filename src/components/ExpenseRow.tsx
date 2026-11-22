@@ -29,7 +29,7 @@ export default function ExpenseRow(
               {showDate ? `${expense.date.slice(5, 10)} · ` : ""}
               {expense.category}{expense.note ? ` · ${expense.note}` : ""}
             </span>
-            <span className="block text-xs text-ink-2">{label(expense.channel)}</span>
+            <span className="block text-xs text-ink-2">{label(expense.channel)}{expense.fromStatement ? " · Statement" : ""}</span>
           </span>
         </span>
         <span className="font-display text-sm font-semibold tabular-nums shrink-0">{peso(expense.amount)}</span>

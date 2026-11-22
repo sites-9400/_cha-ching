@@ -88,6 +88,7 @@ export interface StatementCharge {
   note: string;
   source: "statement";
   statement: string; // e.g. "eastwest-2026-08"
+  category?: string; // filled by the overseer's statement_rows from the merchant name
 }
 
 /** One credit-card statement cycle, stored at debts/{id}/cycles/{YYYY-MM}
@@ -164,4 +165,8 @@ export interface ExpenseInput {
   recordOnly?: boolean; // logged from a receipt email for history only — never touches cutoff cash, savings or debts
 }
 
-export interface Expense extends ExpenseInput { id: string }
+export interface Expense extends ExpenseInput {
+  id: string;
+  /** Display-only: a statement line shown on the calendar (never stored as an expense). */
+  fromStatement?: boolean;
+}
