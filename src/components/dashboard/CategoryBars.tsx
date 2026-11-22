@@ -3,7 +3,7 @@ import { addMonths, peso } from "../../lib/format";
 import { categoryTotals } from "../../lib/stats";
 import type { Category, Expense } from "../../lib/types";
 
-/** This month's unplanned spending by category (single-hue bars); tap to see notes.
+/** The viewed month's unplanned spending by category (single-hue bars); tap to see notes.
  *  Categories with a monthly budget scale their bar to spent/budget and turn red past 100%. */
 export default function CategoryBars(
   { expenses, monthKey, categories }: { expenses: Expense[]; monthKey: string; categories: Category[] },
@@ -18,7 +18,7 @@ export default function CategoryBars(
     <section className="bg-manila rounded-xl border border-rule shadow-card p-4">
       <h2 className="font-semibold text-sm mb-3">Spending by category</h2>
       {totals.length === 0 ? (
-        <p className="text-xs text-ink-2">No spending logged this month.</p>
+        <p className="text-xs text-ink-2">No spending logged in this month.</p>
       ) : (
         <ul className="flex flex-col gap-2.5">
           {totals.map((t) => {

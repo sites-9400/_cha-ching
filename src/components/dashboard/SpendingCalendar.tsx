@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useCollection } from "../../hooks/useCollection";
-import { currentMonthKey, monthLabel } from "../../lib/clock";
+import { monthLabel } from "../../lib/clock";
 import { addMonths, peso } from "../../lib/format";
 import { categoriesCol, debtsCol, monthLines } from "../../lib/paths";
 import { activeLines, monthExpenses } from "../../lib/selectors";
@@ -24,8 +24,11 @@ function compact(n: number): string {
 /** Month-grid (Mon-start) of Quick Add spending. The whole month is listed
  *  below the grid; tapping a day narrows the list to that day, tapping it again
  *  restores the month. Any row opens the edit dialog. */
-export default function SpendingCalendar({ expenses }: { expenses: Expense[] }) {
-  const [monthKey, setMonthKey] = useState(currentMonthKey());
+export default function SpendingCalendar(
+  { expenses, monthKey, onMonthChange }: {
+    expenses: Expense[]; monthKey: string; onMonthChange: (key: string) => void;
+  },
+) {
   const [openDay, setOpenDay] = useState<number | null>(null);
   const [editing, setEditing] = useState<Expense | null>(null);
   const categories = useCollection<Category>(categoriesCol());
@@ -52,7 +55,7 @@ export default function SpendingCalendar({ expenses }: { expenses: Expense[] }) 
     : dayItems.reduce((s, e) => s + e.amount, 0);
 
   function goToMonth(delta: -1 | 1) {
-    setMonthKey((k) => addMonths(k, delta));
+    onMonthChange(addMonths(monthKey, delta));
     setOpenDay(null);
   }
 

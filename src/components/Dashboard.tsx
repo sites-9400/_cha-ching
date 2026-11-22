@@ -29,7 +29,9 @@ export default function Dashboard() {
   const meta = useDoc<Meta>(metaDoc());
   const [movingSavings, setMovingSavings] = useState(false);
 
-  const monthKey = currentMonthKey();
+  // The calendar's month arrows drive the category bars too (Eve 2026-11-23:
+  // "the spending category should change if i flip months").
+  const [monthKey, setMonthKey] = useState(currentMonthKey());
   const { blitz } = debtTotals(debts);
 
   // Debt curve: payments against tracked (non-BNPL) debts only.
@@ -40,7 +42,7 @@ export default function Dashboard() {
     <>
       <HeaderBand title="Savings balance" value={peso(meta?.savingsBalance ?? 0)} />
       <main className="p-4 flex flex-col gap-4">
-      <SpendingCalendar expenses={expenses} />
+      <SpendingCalendar expenses={expenses} monthKey={monthKey} onMonthChange={setMonthKey} />
 
       <SavingsMeter
         balance={meta?.savingsBalance ?? 0}
@@ -68,7 +70,7 @@ export default function Dashboard() {
 
       <ExpenseSearch expenses={expenses} />
 
-      <FundTiles funds={funds} monthIndex={monthIndex(monthKey)} />
+      <FundTiles funds={funds} monthIndex={monthIndex(currentMonthKey())} />
       {movingSavings && <SavingsMoveDialog onClose={() => setMovingSavings(false)} />}
       </main>
     </>
