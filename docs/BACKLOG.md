@@ -100,6 +100,15 @@ Data (all ESTIMATE lines to re-true from statements; detail in `finances/debt-pa
 - Flight home (~₱12k) not booked yet; it goes on a card, counted only in the January payoff estimate.
 - January payoff (all card balances, ~₱123–126k incl. EastWest retail) decided by Eve in January.
 
+## Open after the 2026-11-23 session
+
+- Spending calendar + category bars follow the calendar's month arrows (22a4c83) and show
+  statement lines display-only, tagged "Statement" (2e2e67b, `lib/statementSpend.ts`).
+  Tapping a Statement row does nothing yet (edit lives on the card statement screens);
+  a read-only detail sheet could come later if Eve asks.
+- Categories added in Firestore: Education, Bank fees, Debt payment. Statement lines carry an
+  optional `category` (filled by the overseer's `statement_rows`); missing -> "Card charge".
+
 ## Conventions worth knowing (see also project memory)
 
 - Dates: ALWAYS `localIso()` (clock.ts) for stored money dates — never
