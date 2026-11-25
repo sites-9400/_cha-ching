@@ -142,7 +142,7 @@ export default function CutoffSection(
       </ul>
 
       {cutIncomes.length > 0 && (
-        <><h3 className="mt-4 mb-1 font-display font-bold text-[16px] leading-5 text-ink">Came in</h3>
+        <><h3 className="mt-3 mb-0.5 font-display font-bold text-[16px] leading-5 text-ink">Came in</h3>
         <ul className="divide-y divide-rule">
           {cutIncomes.map((i) => (
             <IncomeRow
@@ -159,14 +159,14 @@ export default function CutoffSection(
       )}
 
       {cutSkipped.length > 0 && (
-        <ul className="mt-2 flex flex-col gap-1">
+        <ul className="mt-2 flex flex-col">
           {cutSkipped.map((l) => (
-            <li key={l.id} className="flex items-center justify-between gap-2 text-xs text-ink-2">
+            <li key={l.id} className="flex items-center justify-between gap-2 text-[11px] leading-4 text-ink-2 min-h-7">
               <span className="truncate">{l.name} · skipped this month</span>
               {editable && (
                 <button
                   onClick={() => void unskipLine(viewedKey, l.id)}
-                  className="shrink-0 font-semibold text-ink inline-flex items-center min-h-11 px-2 -mx-2"
+                  className="shrink-0 font-semibold text-ink inline-flex items-center min-h-7 px-2 -mx-2"
                 >undo</button>
               )}
             </li>
@@ -209,35 +209,48 @@ function IncomeRow(
   { income: Income; viewedKey: string; editable: boolean; busyIncome: string | null;
     setBusyIncome: (id: string | null) => void; received: boolean },
 ) {
+  const toggle = () => {
+    if (!editable || busyIncome === i.id) return;
+    setBusyIncome(i.id);
+    void setIncomeReceived(viewedKey, i, !on).finally(() => setBusyIncome(null));
+  };
   return (
-    <li className="flex items-start gap-3 py-3">
-      <div className="flex-1 min-w-0">
-        <p className="text-[16px] leading-6 font-medium text-ink">{i.name}</p>
-        <p className="text-[12px] leading-4 text-ink-2">
-          <span className="whitespace-nowrap">Day {i.day}</span>
-          {i.toSavings && <span className="whitespace-nowrap"> · to savings</span>}
-          {i.oneOff && <span className="whitespace-nowrap"> · one-off</span>}
-          {editable && i.oneOff && (
-            <>
-              {" · "}
-              <button onClick={() => void deleteMonthIncome(viewedKey, i)} aria-label={`Remove ${i.name}`} className="inline-flex items-center gap-0.5 min-h-11 px-2 -mx-2 font-semibold text-marker-red-text align-middle"><XIcon />Remove</button>
-            </>
+    <li className="py-1 flex items-center gap-2">
+      <button
+        onClick={toggle}
+        disabled={!editable}
+        aria-pressed={on}
+        aria-label={on ? `${i.name} received. Tap to undo` : `Mark ${i.name} received`}
+        className="flex-1 flex items-center gap-2 text-left min-w-0 min-h-7"
+      >
+        <span aria-hidden="true" className="w-1 h-5 shrink-0" />
+        <span
+          aria-hidden="true"
+          className={`h-4 w-4 shrink-0 rounded-full border-2 flex items-center justify-center ${
+            on ? "bg-marker-blue border-marker-blue text-manila" : "border-stone-300"
+          }`}
+        >
+          {on && (
+            <svg viewBox="0 0 24 24" width="10" height="10" fill="none" stroke="currentColor" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M5 12.5l4.5 4.5L19 7.5" />
+            </svg>
           )}
-        </p>
-      </div>
-      <div className="w-[7.5rem] shrink-0 flex flex-col items-end gap-1">
-        <span className="font-display font-bold text-[17px] leading-6 tabular-nums text-marker-blue">{peso(i.amount)}</span>
-        {editable && (
-          <button
-            onClick={() => {
-              if (busyIncome === i.id) return;
-              setBusyIncome(i.id);
-              void setIncomeReceived(viewedKey, i, !on).finally(() => setBusyIncome(null));
-            }}
-            className={`text-xs font-semibold px-3 min-h-11 rounded-full ${on ? "bg-marker-blue text-manila" : "border border-rule text-ink-2"}`}
-          >{on ? "Received" : "Receive"}</button>
-        )}
-      </div>
+        </span>
+        <span className="flex-1 min-w-0 block truncate text-[13px] leading-[17px] font-medium text-ink">
+          {i.name}
+          <span className="text-[11px] font-normal text-ink-2">
+            {" · "}Day {i.day}{i.toSavings && " · to savings"}{i.oneOff && " · one-off"}
+          </span>
+        </span>
+      </button>
+      {editable && i.oneOff && (
+        <button
+          onClick={() => void deleteMonthIncome(viewedKey, i)}
+          aria-label={`Remove ${i.name}`}
+          className="shrink-0 inline-flex items-center justify-center min-h-7 min-w-7 text-marker-red-text"
+        ><XIcon /></button>
+      )}
+      <span className="w-[5.75rem] shrink-0 text-right font-display font-bold text-[14px] leading-[17px] tabular-nums text-marker-blue">{peso(i.amount)}</span>
     </li>
   );
 }
