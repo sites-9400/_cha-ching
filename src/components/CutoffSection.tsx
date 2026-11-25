@@ -1,7 +1,8 @@
+import { Fragment } from "react";
 import { peso } from "../lib/format";
 import { cutoffSummary, envelopeSpent, groupSpent, isCutoffClosed, unplannedForCutoff } from "../lib/selectors";
 import { projectMonthPlan } from "../lib/project";
-import { lineComparators, type LineSortKey } from "../lib/lineSort";
+import { lineComparator, type LineSortKey } from "../lib/lineSort";
 import { deleteMonthIncome, setIncomeReceived, unskipLine } from "../lib/repo";
 import type { Debt, EventItem, Expense, Income, MonthLine, TemplateLine } from "../lib/types";
 import type { MonthMode } from "./MonthProvider";
@@ -36,7 +37,7 @@ function Chevron({ open }: { open: boolean }) {
 export default function CutoffSection(
   {
     cutoff, lines, skippedLines, incomes, expenses, debts, payments, cycleMins, cycleMinsGross, received,
-    viewedKey, currentKey, mode, editable, projected, template, events, lineSort,
+    viewedKey, currentKey, mode, editable, projected, template, events, lineSort, paidFirst,
     collapsed, toggleCutoff, busyIncome, setBusyIncome, setEditingLine,
   }: {
     cutoff: 1 | 2;
@@ -57,6 +58,7 @@ export default function CutoffSection(
     template: TemplateLine[];
     events: EventItem[];
     lineSort: LineSortKey;
+    paidFirst: boolean;
     collapsed: Record<1 | 2, boolean> | null;
     toggleCutoff: (c: 1 | 2) => void;
     busyIncome: string | null;
@@ -68,7 +70,10 @@ export default function CutoffSection(
   const unplanned = editable ? unplannedForCutoff(expenses, viewedKey, cutoff, lines) : 0;
   const freeCash = Math.max(0, s.surplus - unplanned);
   const pct = s.planned > 0 ? Math.round((s.ticked / s.planned) * 100) : 0;
-  const cutLines = lines.filter((l) => l.cutoff === cutoff).sort(lineComparators[lineSort]);
+  const cutLines = lines.filter((l) => l.cutoff === cutoff).sort(lineComparator(lineSort, paidFirst));
+  // With "Paid first" on and both groups present, label the two groups.
+  const paidCount = cutLines.filter((l) => l.status !== "").length;
+  const showGroupLabels = paidFirst && paidCount > 0 && paidCount < cutLines.length;
   const cutSkipped = skippedLines.filter((l) => l.cutoff === cutoff);
   const cutIncomes = incomes.filter((i) => i.cutoff === cutoff).sort((a, b) => a.day - b.day);
   const proj = projected ? projectMonthPlan(viewedKey, currentKey, debts, template, events, incomes) : null;
@@ -118,9 +123,14 @@ export default function CutoffSection(
         </div>
       )}
       <ul className="divide-y divide-rule">
-        {cutLines.map((l) => (
+        {cutLines.map((l, i) => (
+          <Fragment key={l.id}>
+          {showGroupLabels && (i === 0 || i === paidCount) && (
+            <li className="pt-3 pb-1 text-[11px] font-bold uppercase tracking-wider text-ink-2">
+              {i === 0 ? `Paid · ${paidCount}` : `Not paid · ${cutLines.length - paidCount}`}
+            </li>
+          )}
           <LineRow
-            key={l.id}
             monthKey={viewedKey}
             line={l}
             readOnly={!editable}
@@ -138,6 +148,7 @@ export default function CutoffSection(
               : undefined}
             onEdit={editable ? () => setEditingLine(l) : undefined}
           />
+          </Fragment>
         ))}
       </ul>
 

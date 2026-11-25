@@ -4,7 +4,7 @@ import { peso } from "../lib/format";
 import { cutoffSummary, focusCutoff, isCutoffClosed } from "../lib/selectors";
 import { paymentsForLine } from "../lib/debtSplits";
 import { cycleMinimums } from "../lib/cycles";
-import { LINE_SORTS, parseLineSortKey, type LineSortKey } from "../lib/lineSort";
+import { LINE_SORTS, parseLineSortKey, parsePaidFirst, type LineSortKey } from "../lib/lineSort";
 import { useCollection } from "../hooks/useCollection";
 import { useCollectionGroup } from "../hooks/useCollectionGroup";
 import { useDoc } from "../hooks/useDoc";
@@ -47,6 +47,14 @@ export default function ThisMonth() {
   const setLineSort = (k: LineSortKey) => {
     setLineSortState(k);
     localStorage.setItem("month-line-sort", k);
+  };
+  // "Paid first" is a toggle that combines with any sort (Eve 2026-11-26).
+  const [paidFirst, setPaidFirstState] = useState<boolean>(() =>
+    parsePaidFirst(localStorage.getItem("month-line-paid-first"), localStorage.getItem("month-line-sort")));
+  const togglePaidFirst = () => {
+    const next = !paidFirst;
+    setPaidFirstState(next);
+    localStorage.setItem("month-line-paid-first", next ? "1" : "0");
   };
   const [confirmLine, setConfirmLine] = useState<MonthLine | null>(null);
   const [busyIncome, setBusyIncome] = useState<string | null>(null);
@@ -149,6 +157,12 @@ export default function ThisMonth() {
 
       <div className="flex items-center gap-1.5 mb-3 min-w-0">
         <span className="text-[12px] text-ink-2 shrink-0">Sort</span>
+        <button
+          data-no-swipe
+          onClick={togglePaidFirst}
+          aria-pressed={paidFirst}
+          className={`shrink-0 whitespace-nowrap px-3 min-h-11 inline-flex items-center rounded-full border-[1.5px] border-ink text-xs font-semibold ${paidFirst ? "bg-ink text-manila" : "text-ink"}`}
+        >{paidFirst ? "✓ Paid first" : "Paid first"}</button>
         <div data-no-swipe className="flex min-w-0 max-w-full overflow-x-auto rounded-full bg-stone-100 p-0.5 text-xs font-semibold [scrollbar-width:none]">
           {LINE_SORTS.map((s) => (
             <button
@@ -182,6 +196,7 @@ export default function ThisMonth() {
           template={template}
           events={events}
           lineSort={lineSort}
+          paidFirst={paidFirst}
           collapsed={collapsed}
           toggleCutoff={toggleCutoff}
           busyIncome={busyIncome}
