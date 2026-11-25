@@ -195,7 +195,7 @@ export default function CutoffSection(
         </div>
       )}
 
-      <p className="mt-3 pt-3 border-t border-rule flex justify-between items-baseline font-display font-bold text-[22px] leading-7">
+      <p className="mt-2 pt-2 border-t border-rule flex justify-between items-baseline font-display font-bold text-[17px] leading-5">
         <span className="text-marker-blue">In {peso(s.income)}</span>
         <span className="text-ink">Surplus {peso(s.surplus)}</span>
       </p>
