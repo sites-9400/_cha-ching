@@ -57,7 +57,7 @@ export default function LineRow(
   const stripe = lineColor(line.debtId ?? line.debtSplits?.[0]?.debtId, line.channel);
 
   return (
-    <li className="py-2.5 flex items-start gap-2">
+    <li className="py-1 flex items-center gap-2">
       <button
         onClick={handleClick}
         onPointerDown={startPress}
@@ -67,46 +67,48 @@ export default function LineRow(
         onKeyDown={handleKeyDown}
         disabled={readOnly && !onEdit}
         style={{ WebkitTouchCallout: "none" }}
-        className="flex-1 flex items-start gap-2 text-left min-w-0 min-h-11 select-none"
+        className="flex-1 flex items-center gap-2 text-left min-w-0 min-h-7 select-none"
+        title={line.name}
         aria-pressed={ticked}
       >
         {stripe && (
-          <span aria-hidden="true" className="card-stripe w-1 self-stretch shrink-0 rounded-full" style={{ background: stripe }} />
+          <span aria-hidden="true" className="card-stripe w-1 h-5 shrink-0 rounded-full" style={{ background: stripe }} />
         )}
         <span
-          className={`mt-0.5 h-5 w-5 shrink-0 rounded-full border-2 flex items-center justify-center ${
+          className={`h-4 w-4 shrink-0 rounded-full border-2 flex items-center justify-center ${
             ticked ? "bg-ok border-ok text-manila" : "border-stone-300"
           }`}
         >
           {ticked && (
-            <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="10" height="10" fill="none" stroke="currentColor" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
               <path d="M5 12.5l4.5 4.5L19 7.5" />
             </svg>
           )}
         </span>
         <span className={`flex-1 min-w-0 ${ticked ? "opacity-60" : ""}`}>
-          <span className="block text-[16px] leading-5 font-medium text-ink">{line.name}</span>
-          <span className="block text-[12px] leading-4 text-ink-2">
-            <span className="whitespace-nowrap">{label(line.channel)}</span>
-            {line.oneOff && <>{" · "}<span className="whitespace-nowrap">one-off</span></>}
+          <span className="block truncate text-[13px] leading-[17px] font-medium text-ink">
+            {line.name}
+            <span className="text-[11px] font-normal text-ink-2">
+              {" · "}{label(line.channel)}{line.oneOff && " · one-off"}
+            </span>
           </span>
           {line.isEnvelope && spent != null && (
             poolTotal === 0 ? (
-              <span className="block text-[12px] leading-4 font-normal text-ink-2">
+              <span className="block text-[11px] leading-4 font-normal text-ink-2">
                 budget not on hand yet, tick to fund{helperGroup}
               </span>
             ) : over ? (
-              <span className="block text-[12px] leading-4 font-semibold text-marker-red-text tabular-nums">
+              <span className="block text-[11px] leading-4 font-semibold text-marker-red-text tabular-nums">
                 Over by {peso((spent as number) - poolTotal)}
                 {helperGroup}
               </span>
             ) : (
               <>
-                <span className="block text-[12px] leading-4 font-normal text-ink-2 tabular-nums">
+                <span className="block text-[11px] leading-4 font-normal text-ink-2 tabular-nums">
                   {peso(Math.max(0, poolTotal - spent!))} left of {peso(poolTotal)}
                   {helperGroup}
                 </span>
-                <span className="mt-1 block h-1 w-24 rounded-full bg-rule overflow-hidden">
+                <span className="mt-0.5 block h-1 w-24 rounded-full bg-rule overflow-hidden">
                   <span
                     className="block h-full bg-ink"
                     style={{ width: `${Math.min(100, Math.round((spent! / poolTotal) * 100))}%` }}
@@ -125,17 +127,17 @@ export default function LineRow(
           aria-label={`Edit ${line.name}`}
         >Edit</button>
       )}
-      <span className="w-[7.5rem] shrink-0 text-right">
+      <span className="w-[5.75rem] shrink-0 text-right">
         {over ? (
           <>
-            <span className="block font-display text-[17px] leading-5 font-bold tabular-nums text-marker-red-text">{peso(spent as number)}</span>
-            <span className="block font-display text-[13px] leading-4 font-semibold tabular-nums line-through decoration-2 decoration-marker-red text-ink-2">{peso(poolTotal)}</span>
+            <span className="block font-display text-[14px] leading-[17px] font-bold tabular-nums text-marker-red-text">{peso(spent as number)}</span>
+            <span className="block font-display text-[11px] leading-[13px] font-semibold tabular-nums line-through decoration-2 decoration-marker-red text-ink-2">{peso(poolTotal)}</span>
           </>
         ) : (
-          <span className="block font-display text-[17px] leading-5 font-bold tabular-nums text-ink">{peso(line.amount)}</span>
+          <span className="block font-display text-[14px] leading-[17px] font-bold tabular-nums text-ink">{peso(line.amount)}</span>
         )}
-        {ticked && !over && (
-          <span className="block text-[12px] leading-4 text-ink-2 lowercase">{line.status}</span>
+        {ticked && !over && line.status !== "PAID" && (
+          <span className="block text-[11px] leading-[13px] text-ink-2 lowercase">{line.status}</span>
         )}
       </span>
     </li>

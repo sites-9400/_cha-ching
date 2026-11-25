@@ -48,6 +48,17 @@ typography:
     fontWeight: 600
     lineHeight: "16px"
     fontFeature: "\"tnum\" 1"
+  figure-compact:
+    fontFamily: "Barlow Condensed, Barlow, sans-serif"
+    fontSize: "14px"
+    fontWeight: 700
+    lineHeight: "17px"
+    fontFeature: "\"tnum\" 1"
+  body-compact:
+    fontFamily: "Barlow, system-ui, sans-serif"
+    fontSize: "13px"
+    fontWeight: 500
+    lineHeight: "17px"
   body:
     fontFamily: "Barlow, system-ui, sans-serif"
     fontSize: "16px"
@@ -224,9 +235,9 @@ A kraft-and-manila market palette with one ink and two signal markers.
 - **Label** (Barlow 500 to 600, 11px): tab labels, status pills.
 
 ### Named Rules
-**The Price-Tag Rule.** Every peso amount is Barlow Condensed at 700 or heavier with tabular figures, right-aligned in a fixed 7.5rem column so centavos stack down the card.
+**The Price-Tag Rule.** Every peso amount is Barlow Condensed at 700 or heavier with tabular figures, right-aligned in a fixed column (7.5rem; 5.75rem in compact line rows) so centavos stack down the card.
 
-**The One Ladder Rule.** Figures take only the sizes on the ladder (44, 28, 22, 20, 17, 13). Do not invent intermediate figure sizes.
+**The One Ladder Rule.** Figures take only the sizes on the ladder (44, 28, 22, 20, 17, 13), plus the compact line-row sizes (14 for a line amount, 11 for its struck budget). Do not invent intermediate figure sizes.
 
 ## Layout
 
@@ -289,7 +300,7 @@ Full-bleed kraft with a 1px deep-kraft bottom rule. Optional nav row, then a lea
 A manila card titled in the section style. Each group is a row of Body Strong label and Figure amount, with an 8px ink bar beneath on a rule track, sized to the largest group. A caption closes it ("Ranked by pesos · n lines").
 
 ### Line Row (signature)
-Tick circle (20px, 2px tick-ring border; paid fills paid green with a manila check), then name in Body over a caption of channel and tags, then the amount in Figure in the right-hand 7.5rem column. A paid row dims its name block to 60% and shows its status word beneath the amount. Budget lines add a 4px by 96px ink bar and a "left of" caption. An overspent budget line is the price markdown: spent figure in marker red, the budget beneath in Figure Struck with a 2px marker-red strike, and "Over by" in red semibold caption.
+Compact, one row per line (Eve, 2026-11-25: "the old size, the new colors"; about 37px tall). Account stripe (4px by 20px), then a 16px tick circle (2px tick-ring border; paid fills paid green with a manila check), then the name in Barlow 500 13px with " · channel" in 11px ink 2 on the same line, truncated with an ellipsis (full name via long-press editor and the title attribute), then the amount in Barlow Condensed 700 14px, tabular, right-aligned in a fixed 5.75rem column. A paid row dims to 60%; the status word shows under the amount only when it is not PAID (sent, transferred, received). Budget lines add an 11px "left of" caption and a 4px by 96px ink bar under the name. An overspent budget line is the price markdown: spent figure in marker red, the budget beneath at 11px with a 2px marker-red strike, and "Over by" in red semibold 11px.
 
 ### PIN Pad
 Board ground, the app name in Barlow Condensed 800 40px, six 16px ring dots filling with ink, and a 3 by 3 grid of 72px manila circular keys with 1px rule borders and 28px condensed numerals; the backspace key is an SVG icon.
