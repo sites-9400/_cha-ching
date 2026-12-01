@@ -178,6 +178,36 @@ export function installmentProgress(d: Debt): { paid: number; total: number } | 
   return { paid: d.installments - left, total: d.installments };
 }
 
+export interface MyCardDebt {
+  mine: number;         // cards + installments, my share only
+  cards: number;        // revolving cards (non-BNPL), minus what others owe on them
+  installments: number; // installment plans, excl. the land loan, the laptop and friends' Bruno share
+  friendsBruno: number;
+  othersOwe: number;    // othersOwe summed over active debts
+  laptop: number;
+  land: number;
+}
+
+/** "My card debt" for the Debts header: card + installment balances that are mine.
+ *  Leaves out the land loan (not a card), Ezekiel's laptop, the friends' 5/6 of the
+ *  Bruno tickets and whatever othersOwe says other people owe on a card. */
+export function myCardDebt(
+  debts: Debt[],
+  ids: { bruno: string; brunoMyShare: number; laptop: string; land: string },
+): MyCardDebt {
+  const active = debts.filter((d) => d.active);
+  const bal = (id: string) => active.find((d) => d.id === id)?.currentBalance ?? 0;
+  const othersOwe = active.reduce((s, d) => s + (d.othersOwe ?? 0), 0);
+  const friendsBruno = bal(ids.bruno) * (1 - ids.brunoMyShare);
+  const laptop = bal(ids.laptop);
+  const land = bal(ids.land);
+  const cards = active.filter((d) => !d.isBNPL).reduce((s, d) => s + d.currentBalance - (d.othersOwe ?? 0), 0);
+  const installments = active
+    .filter((d) => d.isBNPL && d.id !== ids.laptop && d.id !== ids.land)
+    .reduce((s, d) => s + d.currentBalance - (d.othersOwe ?? 0), 0) - friendsBruno;
+  return { mine: cards + installments, cards, installments, friendsBruno, othersOwe, laptop, land };
+}
+
 export function debtTotals(debts: Debt[]): DebtTotals {
   const active = debts.filter((d) => d.active);
   const total = active.reduce((s, d) => s + d.currentBalance, 0);

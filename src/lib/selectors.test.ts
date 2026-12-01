@@ -4,6 +4,7 @@ import {
   activeLines,
   cutoffSummary,
   debtTotals,
+  myCardDebt,
   envelopeSpent,
   focusCutoff,
   groupSpent,
@@ -76,6 +77,30 @@ describe("debtTotals", () => {
     const t = debtTotals(debts);
     expect(t.total).toBe(269215);
     expect(t.blitz).toBe(217220);
+  });
+});
+
+describe("myCardDebt", () => {
+  const ids = { bruno: "bruno", brunoMyShare: 1 / 6, laptop: "laptop", land: "land" };
+  const d = (id: string, bal: number, isBNPL: boolean, extra: object = {}) =>
+    ({ id, name: id, startingBalance: bal, currentBalance: bal, payoffOrder: 1, channel: "MARIBANK", isBNPL, active: true, ...extra });
+  it("keeps only my card + installment debt", () => {
+    const t = myCardDebt([
+      d("ew", 1000, false),
+      d("china", 600, false, { othersOwe: 400 }),
+      d("mini", 300, true),
+      d("bruno", 600, true),
+      d("laptop", 500, true),
+      d("land", 9000, true),
+      d("old", 777, false, { active: false }),
+    ] as never, ids);
+    expect(t.cards).toBe(1200);
+    expect(t.installments).toBe(400); // 300 + 600 - 500 friends
+    expect(t.mine).toBe(1600);
+    expect(t.friendsBruno).toBe(500);
+    expect(t.othersOwe).toBe(400);
+    expect(t.laptop).toBe(500);
+    expect(t.land).toBe(9000);
   });
 });
 

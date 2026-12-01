@@ -75,6 +75,7 @@ export interface Debt {
   amortization?: number; // installment plans: amount per payment; paid count = installments − balance/amortization
   openedMonth?: string; // "YYYY-MM": when the loan/installment/new card debt was taken on
   openedAmount?: number; // principal financed; falls back to startingBalance when absent
+  othersOwe?: number; // part of currentBalance that other people owe (e.g. Alysson + Joela on Chinabank); not mine
 }
 
 /** A card charge (or credit, if negative) imported from a statement. Record only:

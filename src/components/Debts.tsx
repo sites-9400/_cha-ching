@@ -5,7 +5,7 @@ import { currentMonthKey } from "../lib/clock";
 import { peso } from "../lib/format";
 import { debtsCol } from "../lib/paths";
 import { logDebtPayment, setDebtCycle, setDebtMinimum, undoDebtPayment, updateDebt } from "../lib/repo";
-import { debtTotals, installmentProgress } from "../lib/selectors";
+import { installmentProgress, myCardDebt } from "../lib/selectors";
 import { averagePaydown } from "../lib/stats";
 import { cutoffForDueDay } from "../lib/allocate";
 import { currentCycleKey, cycleDates, daysUntil, paidInCycle } from "../lib/cycles";
@@ -29,6 +29,8 @@ const BRUNO_ID = "ew-inst-bruno-14650";
 const BRUNO_MY_SHARE = 1 / 6;
 // The EastWest laptop plan is Ezekiel's laptop, not mine: shown on its own too.
 const LAPTOP_ID = "ew-laptop";
+// The Maya personal loan paid for the land: not card debt, shown on its own.
+const LAND_LOAN_ID = "maya-loan-220k";
 
 /** Parse + validate a typed balance. Returns null for empty/NaN/negative. Rounded to 2dp. */
 export function parseBalanceInput(raw: string): number | null {
@@ -96,30 +98,37 @@ export default function Debts() {
 
   const active = [...debts].filter((d) => d.active).sort((a, b) => a.payoffOrder - b.payoffOrder);
   const cleared = [...debts].filter((d) => !d.active).sort((a, b) => a.payoffOrder - b.payoffOrder);
-  const { total: allTotal, blitz: interestBearing } = debtTotals(debts);
-  const brunoBal = debts.find((d) => d.id === BRUNO_ID && d.active)?.currentBalance ?? 0;
-  const friendsBruno = brunoBal * (1 - BRUNO_MY_SHARE);
-  const laptop = debts.find((d) => d.id === LAPTOP_ID && d.active)?.currentBalance ?? 0;
-  const installments = allTotal - interestBearing - friendsBruno - laptop;
+  const my = myCardDebt(debts, { bruno: BRUNO_ID, brunoMyShare: BRUNO_MY_SHARE, laptop: LAPTOP_ID, land: LAND_LOAN_ID });
   const trackedIds = new Set(debts.filter((d) => d.active && !d.isBNPL).map((d) => d.id));
   const monthlyPaydown = averagePaydown(payments, trackedIds, thisMonth, 3, MONTHLY_PAYDOWN);
 
   return (
     <>
       <HeaderBand
-        title="Interest-bearing debt"
-        value={peso(interestBearing)}
+        title="My card debt"
+        value={peso(my.mine)}
         sub={monthlyPaydown > 0 ? `Paying ~${peso(Math.round(monthlyPaydown))}/mo on average (last 3 months)` : "No recent payments"}
       >
         <div className="mt-3 rounded-xl border border-ink/20 px-3 py-1.5 divide-y divide-ink/15">
           {([
-            ["My installments", installments],
-            ["Bruno Mars · friends", friendsBruno],
-            ["Ezekiel's laptop", laptop],
+            ["Cards", my.cards],
+            ["Installments", my.installments],
           ] as const).map(([name, amt]) => (
             <div key={name} className="flex items-center justify-between py-1">
               <span className="text-[13px] font-medium text-ink/80">{name}</span>
               <span className="font-display text-[17px] font-bold tabular-nums text-ink">{peso(amt)}</span>
+            </div>
+          ))}
+          <div className="pt-1.5 pb-0.5 text-[11px] font-semibold uppercase tracking-wide text-ink/60">Not counted above</div>
+          {([
+            ["Bruno Mars · friends", my.friendsBruno],
+            ["Chinabank · Alysson + Joela", my.othersOwe],
+            ["Ezekiel's laptop", my.laptop],
+            ["Land loan (Maya)", my.land],
+          ] as const).map(([name, amt]) => (
+            <div key={name} className="flex items-center justify-between py-1">
+              <span className="text-[13px] font-medium text-ink/70">{name}</span>
+              <span className="font-display text-[15px] font-semibold tabular-nums text-ink/80">{peso(amt)}</span>
             </div>
           ))}
         </div>
